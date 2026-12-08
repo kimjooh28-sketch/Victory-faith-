@@ -9,11 +9,10 @@ body {
     font-family: Arial, sans-serif;
     color: white;
     min-height: 100vh;
-    background:
-        linear-gradient(rgba(0,0,0,0.20), rgba(0,0,0,0.45)),
-        url("church.jpg");
+    background-image: url("./church.jpg");
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
 }
 
