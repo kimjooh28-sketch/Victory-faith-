@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Victory Faith | Admin Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080b10;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 25px 20px;
+            background: #10151d;
+            border-bottom: 1px solid #C6A76A;
+        }
+
+        header h2 {
+            color: #C6A76A;
+            letter-spacing: 2px;
+            font-size: 20px;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        main {
+            width: 92%;
+            max-width: 1000px;
+            margin: 35px auto;
+        }
+
+        .login-box, .stat-card, .activity {
+            background: #111820;
+            border: 1px solid #27313d;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .login-box {
+            max-width: 420px;
+            margin: 50px auto;
+        }
+
+        h1 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            color: #C6A76A;
+            margin-bottom: 18px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            background: #080b10;
+            border: 1px solid #394552;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #159447;
+            border: 1px solid #C6A76A;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #error-message {
+            color: #ff7777;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logout {
+            width: auto;
+            padding: 10px 18px;
+            background: #252d38;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-card p {
+            color: #aaa;
+            font-size: 13px;
+        }
+
+        .stat-card h2 {
+            color: #C6A76A;
+            font-size: 32px;
+            margin-top: 15px;
+        }
+
+        .activity {
+            margin-top: 25px;
+        }
+
+        .activity-item {
+            padding: 13px 0;
+            border-bottom: 1px solid #27313d;
+            color: #ddd;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            font-size: 12px;
+        }
+
+        @media(max-width: 450px) {
+            .top-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>VICTORY FAITH CHURCH</h2>
+    <p>ADMINISTRATION DASHBOARD</p>
+</header>
+
+<main>
+
+    <!-- ADMIN LOGIN -->
+    <section class="login-box" id="login-box">
+        <h1>Admin Login</h1>
+        <p class="subtitle">Sign in to manage church connections.</p>
+
+        <form id="login-form">
+            <input
+                type="email"
+                id="email"
+                placeholder="Admin Email"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                LOGIN
+            </button>
+        </form>
+
+        <p id="error-message"></p>
+    </section>
+
+
+    <!-- ADMIN DASHBOARD -->
+    <section id="dashboard">
+
+        <div class="top-row">
+            <div>
+                <h1>Welcome, Admin</h1>
+                <p class="subtitle">Church digital connections overview.</p>
+            </div>
+
+            <button class="logout" id="logout-button">
+                LOGOUT
+            </button>
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Visitors</p>
+                <h2 id="total-visitors">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Selection Events</p>
+                <h2 id="total-selections">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Events</p>
+                <h2 id="total-events">0</h2>
+            </div>
+
+        </section>
+
+        <section class="activity">
+            <h3>RECENT ACTIVITY</h3>
+            <div id="activity-list">
+                Loading activity...
+            </div>
+        </section>
+
+        <p id="data-error" style="color:#ff7777;margin-top:15px;"></p>
+
+    </section>
+
+</main>
+
+<footer>
+    VICTORY FAITH CHURCH © 2026
+</footer>
+
+
+<script type="module">
+
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+    import {
+        getAuth,
+        signInWithEmailAndPassword,
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    import {
+        getFirestore,
+        collection,
+        onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+    // FIREBASE CONFIG
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDtxGeYz1UVBYpf2GEu5YV4Ll7ASwnOqFc",
+        authDomain: "admin-dashboard-255b0.firebaseapp.com",
+        projectId: "admin-dashboard-255b0",
+        storageBucket: "admin-dashboard-255b0.firebasestorage.app",
+        messagingSenderId: "442238921408",
+        appId: "1:442238921408:web:f49efa5e9fee26879bdb25",
+        measurementId: "G-JX5PHQ49R4"
+    };
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+
+    // ADMIN UID
+
+    const ADMIN_UID = "swvZhoFC7aZFM2WoYfXfUrCCSr63";
+
+
+    const loginBox = document.getElementById("login-box");
+    const dashboard = document.getElementById("dashboard");
+    const errorMessage = document.getElementById("error-message");
+
+    let stopListening = null;
+
+
+    // LOGIN
+
+    document.getElementById("login-form")
+    .addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        const loginButton = document.getElementById("login-button");
+
+        loginButton.disabled = true;
+        loginButton.textContent = "LOGGING IN...";
+        errorMessage.textContent = "";
+
+        try {
+
+            await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+        } catch(error) {
+
+            errorMessage.textContent =
+                "Login failed: " + error.message;
+
+        }
+
+        loginButton.disabled = false;
+        loginButton.textContent = "LOGIN";
+
+    });
+
+
+    // CHECK ADMIN LOGIN
+
+    onAuthStateChanged(auth, function(user) {
+
+        if (stopListening) {
+            stopListening();
+            stopListening = null;
+        }
+
+        if (!user) {
+
+            loginBox.style.display = "block";
+            dashboard.style.display = "none";
+
+            return;
+        }
+
+        if (user.uid !== ADMIN_UID) {
+
+            errorMessage.textContent =
+                "This account is not authorized as Admin.";
+
+            signOut(auth);
+            return;
+
+        }
+
+        loginBox.style.display = "none";
+        dashboard.style.display = "block";
+
+        loadDashboard();
+
+    });
+
+
+    // LOAD FIRESTORE DATA
+
+    function loadDashboard() {
+
+        const activityList =
+            document.getElementById("activity-list");
+
+        document.getElementById("data-error").textContent =
+            "";
+
+        activityList.textContent = "Loading activity...";
+
+        stopListening = onSnapshot(
+            collection(db, "visitorEvents"),
+
+            function(snapshot) {
+
+                let visitors = 0;
+                let selections = 0;
+
+                const events = [];
+
+                snapshot.forEach(function(doc) {
+
+                    const data = doc.data();
+
+                    if (data.eventType === "visit") {
+                        visitors++;
+                    }
+
+                    if (data.eventType === "selection") {
+                        selections++;
+                    }
+
+                    events.push(data);
+
+                });
+
+                document.getElementById("total-visitors")
+                    .textContent = visitors;
+
+                document.getElementById("total-selections")
+                    .textContent = selections;
+
+                document.getElementById("total-events")
+                    .textContent = snapshot.size;
+
+
+                // SORT RECENT EVENTS
+
+                events.sort(function(a, b) {
+
+                    const timeA = a.createdAt
+                        ? a.createdAt.toMillis() : 0;
+
+                    const timeB = b.createdAt
+                        ? b.createdAt.toMillis() : 0;
+
+                    return timeB - timeA;
+
+                });
+
+
+                activityList.innerHTML = "";
+
+                if (events.length === 0) {
+
+                    activityList.textContent =
+                        "No activity recorded yet.";
+
+                    return;
+
+                }
+
+
+                events.slice(0, 10).forEach(function(event) {
+
+                    const item = document.createElement("div");
+                    item.className = "activity-item";
+
+                    const date = event.createdAt
+                        ? event.createdAt.toDate().toLocaleString()
+                        : "Time unavailable";
+
+                    item.textContent =
+                        event.eventType.toUpperCase() + " — " + date;
+
+                    activityList.appendChild(item);
+
+                });
+
+            },
+
+            function(error) {
+
+                document.getElementById("data-error").textContent =
+                    "Firestore error: " + error.message;
+
+            }
+        );
+
+    }
+
+
+    // LOGOUT
+
+    document.getElementById("logout-button")
+    .addEventListener("click", async function() {
+
+        await signOut(auth);
+
+    });
+
+</script>
+
+</body>
+</html>
